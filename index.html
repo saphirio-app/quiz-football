@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Football</title>
+<meta name="claude:search" content="Un quiz de football en français à choix multiples. On répond à dix questions sur les clubs et les joueurs, avec correction immédiate et score final. Style tableau d’affichage sur fond vert pelouse.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8f3e6;--txt:#10341f;--card:#fff;--line:#9cc3a4;--acc:#ffd23f;--ok:#bdeac4;--no:#ffc9c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d2a19;--txt:#eef8ee;--card:#163b26;--line:#3d6b4b;--ok:#1f6b37;--no:#7c2c27}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d2a19;--txt:#eef8ee;--card:#163b26;--line:#3d6b4b;--ok:#1f6b37;--no:#7c2c27}
+body{margin:0;background:var(--bg);color:var(--txt);font:18px/1.4 Barlow,sans-serif}
+main{max-width:30rem;margin:auto;padding:20px}
+h1,h2{font-family:'Barlow Condensed',sans-serif;line-height:1.1}
+h1{font-size:2.4rem;margin:0 0 12px;border-bottom:4px solid var(--line);padding-bottom:8px}
+h2{font-size:1.8rem}
+.top{display:flex;justify-content:space-between;font-weight:600}
+button{display:block;width:100%;margin:10px 0;padding:15px;font:600 1.1rem Barlow,sans-serif;text-align:left;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt)}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+#next{background:var(--acc);color:#10341f;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Quiz Football</h1>
+<div class="top"><span id="num"></span><span id="score" aria-live="polite"></span></div>
+<h2 id="q"></h2>
+<div id="choix"></div>
+<p id="msg" aria-live="polite"></p>
+<button id="next" hidden></button>
+</main>
+<script>
+// Format : [question, bonne réponse, autre, autre]
+const Q=[
+["Le Real Madrid est un club de quel pays ?","Espagne","Angleterre","Nigeria"],
+["Dans quel club Cristiano Ronaldo a-t-il déjà joué ?","Manchester United","AC Milan","FC Barcelone"],
+["Quel pays a gagné la Coupe du monde 2022 ?","Argentine","France","Brésil"],
+["Combien de joueurs une équipe aligne-t-elle au début d’un match ?","11","10","12"],
+["Dans quelle ville joue Liverpool FC ?","Liverpool","Londres","Manchester"],
+["De quel pays vient Sadio Mané ?","Sénégal","Mali","Ghana"],
+["Quel club joue au Camp Nou ?","FC Barcelone","Real Madrid","Valence CF"],
+["Quel pays a remporté le plus de Coupes du monde masculines ?","Brésil","Allemagne","Italie"],
+["De quel pays vient Didier Drogba ?","Côte d’Ivoire","Cameroun","Nigeria"],
+["Le Paris Saint-Germain est un club de quel pays ?","France","Belgique","Suisse"]];
+let i,s,ordre;
+const $=id=>document.getElementById(id);
+const mix=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function start(){i=0;s=0;ordre=mix([...Q]);show()}
+function show(){
+const [q,...r]=ordre[i];
+$('num').textContent=`Question ${i+1} sur ${Q.length}`;$('score').textContent=`Score : ${s}`;
+$('q').textContent=q;$('msg').textContent='';$('next').hidden=true;$('choix').innerHTML='';
+mix([...r]).forEach(t=>{const b=document.createElement('button');b.textContent=t;
+b.onclick=()=>{const bon=t===r[0];if(bon)s++;
+[...$('choix').children].forEach(x=>{x.disabled=true;if(x.textContent===r[0])x.className='ok'});
+if(!bon)b.className='no';
+$('msg').textContent=bon?'But ! Bonne réponse.':`Raté. La réponse est : ${r[0]}.`;
+$('score').textContent=`Score : ${s}`;
+$('next').textContent=i<Q.length-1?'Question suivante':'Voir mon score';$('next').hidden=false};
+$('choix').append(b)})}
+$('next').onclick=()=>{
+if(i<Q.length-1){i++;show()}
+else if(i===Q.length-1){i++;$('q').textContent=`Vous avez ${s} sur ${Q.length} !`;$('num').textContent='Match terminé';$('choix').innerHTML='';$('msg').textContent='';$('next').textContent='Rejouer'}
+else start()};
+start();
+</script>
+</body>
+</html>
